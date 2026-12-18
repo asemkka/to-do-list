@@ -15,6 +15,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s)Object.assign(db,s)}catch
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const logEl=$('apiLog');
 function log(method,path,status,body){
+  if(!logEl)return;
   const t=new Date().toLocaleTimeString('ru-RU');
   const line=document.createElement('div');
   line.innerHTML=`<span style="opacity:.6">${t}</span> <span class="m">${method}</span> ${esc(path)} <span class="ok">${status}</span>${body?'\n  '+esc(JSON.stringify(body).slice(0,120)):''}`;
