@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-Do List с API</title>
+<meta name="claude:search" content="Розовый менеджер задач с приоритетами, дедлайнами, категориями, повторяющимися задачами, таймером Помодоро и панелью прогресса. Пользователь добавляет задачи, отмечает их выполненными и следит за статистикой. Все операции идут через REST-подобный API-слой с консолью запросов. Похож на Todoist или TickTick.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23e8407a%27/%3E%3Cpath d=%27M18 33l9 9 19-21%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%278%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Мои задачи</h1>
+      <p>Приоритеты, дедлайны, категории, повторы и Помодоро. Все изменения проходят через API.</p>
+    </div>
+    <div class="hstat">
+      <div><b id="hTotal">0</b><span>всего</span></div>
+      <div><b id="hPct">0%</b><span>выполнено</span></div>
+      <div><b id="hOver">0</b><span>просрочено</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="col">
+    <section class="card" aria-labelledby="addH">
+      <h2 id="addH">Новая задача</h2>
+      <form class="add" id="addForm">
+        <input id="fTitle" placeholder="Что нужно сделать?" required aria-label="Название задачи">
+        <button class="primary" id="fSubmit">Добавить</button>
+        <div class="opts">
+          <label>Приоритет<select id="fPri"><option value="low">Низкий</option><option value="mid" selected>Средний</option><option value="high">Высокий</option></select></label>
+          <label>Категория<select id="fCat"></select></label>
+          <label>Дедлайн<input type="date" id="fDue"></label>
+          <label>Повтор<select id="fRep"><option value="">Без повтора</option><option value="daily">Каждый день</option><option value="weekly">Каждую неделю</option></select></label>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="listH">
+      <h2 id="listH">Список задач</h2>
+      <div class="bar">
+        <input id="q" placeholder="Поиск…" aria-label="Поиск">
+        <select id="sort" aria-label="Сортировка"><option value="due">По дедлайну</option><option value="pri">По приоритету</option><option value="new">Сначала новые</option></select>
+        <select id="stat" aria-label="Статус"><option value="all">Все</option><option value="open">Активные</option><option value="done">Выполненные</option><option value="over">Просроченные</option></select>
+      </div>
+      <div class="chips" id="catChips"></div>
+      <ul class="list" id="list"></ul>
+      <p class="sample" id="sampleNote">Для примера добавлено несколько задач.</p>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card" aria-labelledby="dashH">
+      <h2 id="dashH">Прогресс</h2>
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--soft)" stroke-width="16"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--pink)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 314" transform="rotate(-90 60 60)" style="transition:stroke-dasharray .5s"/></svg>
+        <div><div class="big" id="dPct">0%</div><div id="dTxt" style="color:var(--mut)"></div></div>
+      </div>
+      <div class="rows" id="catRows"></div>
+      <h2 style="font-size:16px;margin:18px 0 0">По приоритету</h2>
+      <div class="rows" id="priRows"></div>
+    </section>
+
+    <section class="card pomo" aria-labelledby="pomoH">
+      <h2 id="pomoH">Помодоро</h2>
+      <select id="pTask" aria-label="Задача для фокуса"></select>
+      <div class="clock" id="clock" aria-live="polite">25:00</div>
+      <div class="mode" id="pMode">Фокус · 25 минут</div>
+      <div class="pbtns">
+        <button id="pStart">Старт</button>
+        <button class="alt" id="pReset">Сброс</button>
+        <button class="alt" id="pSkip">Пропустить</button>
+      </div>
+      <p class="mode" id="pCount" style="margin:12px 0 0"></p>
+    </section>
+
+    <section class="card" aria-labelledby="catH">
+      <h2 id="catH">Категории</h2>
+      <form id="catForm" style="display:flex;gap:8px">
+        <input id="catName" placeholder="Новая категория" aria-label="Новая категория" style="flex:1">
+        <button class="ghost">+</button>
+      </form>
+      <div class="chips" id="catList" style="flex-wrap:wrap;margin-top:12px"></div>
+    </section>
+
+    <section class="card" aria-labelledby="apiH">
+      <h2 id="apiH">API-консоль</h2>
+      <p style="margin:0 0 10px;color:var(--mut);font-size:14px">Каждое действие — запрос к REST-эндпоинту <code>/api/tasks</code>. Ниже последние вызовы.</p>
+      <div class="api" id="apiLog" aria-live="polite"></div>
+      <div class="pbtns" style="justify-content:start">
+        <button class="ghost" id="copyJson">Копировать JSON</button>
+        <button class="ghost" id="clearDone">Удалить выполненные</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
