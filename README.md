@@ -6,7 +6,7 @@
 
 live :  https://asemkka.github.io/to-do-list/
 
-figma mockup:
+figma mockup:https://www.figma.com/design/l6XSyFD3Pt0huLuf9QQoNl/Untitled?node-id=0-1&t=ozec9EKR0ZmluBnq-1
 
 presentation:
 
