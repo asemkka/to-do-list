@@ -6,9 +6,9 @@
 
 live :  https://asemkka.github.io/to-do-list/
 
-figma mockup:https://www.figma.com/design/l6XSyFD3Pt0huLuf9QQoNl/Untitled?node-id=0-1&t=ozec9EKR0ZmluBnq-1
+figma mockup: https://www.figma.com/design/l6XSyFD3Pt0huLuf9QQoNl/Untitled?node-id=0-1&t=ozec9EKR0ZmluBnq-1
 
-presentation:
+presentation: https://drive.google.com/file/d/1AbkKCAR9VSx_xUiBp-9Nbq5rEmSPE44Y/view?usp=sharing
 
 
 Сайт для управления задачами в розовой цветовой гамме. Работает прямо в браузере, без установки и без сервера.
